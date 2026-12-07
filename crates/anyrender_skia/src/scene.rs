@@ -269,6 +269,7 @@ impl SkiaScenePainter<'_> {
         shape: &impl kurbo::Shape,
         fill: impl Into<Option<peniko::Fill>>,
     ) {
+        let fill = fill.into();
         if let Some(rect) = shape.as_rect() {
             self.inner
                 .draw_rect(sk_kurbo::rect_from(rect), &self.cache.paint);
@@ -276,11 +277,14 @@ impl SkiaScenePainter<'_> {
             self.inner
                 .draw_rrect(sk_kurbo::rrect_from(rrect), &self.cache.paint);
         } else if let Some(line) = shape.as_line() {
-            self.inner.draw_line(
-                (line.p0.x as f32, line.p0.y as f32),
-                (line.p1.x as f32, line.p1.y as f32),
-                &self.cache.paint,
-            );
+            // `draw_line` ignores the paint style and always strokes, but a filled line has no area.
+            if fill.is_none() {
+                self.inner.draw_line(
+                    (line.p0.x as f32, line.p0.y as f32),
+                    (line.p1.x as f32, line.p1.y as f32),
+                    &self.cache.paint,
+                );
+            }
         } else if let Some(circle) = shape.as_circle() {
             self.inner.draw_circle(
                 (circle.center.x as f32, circle.center.y as f32),
@@ -289,7 +293,7 @@ impl SkiaScenePainter<'_> {
             );
         } else {
             let mut path = sk_kurbo::path_from_shape(shape);
-            if let Some(fill) = fill.into() {
+            if let Some(fill) = fill {
                 path.set_fill_type(sk_peniko::path_fill_type_from_fill(fill));
             }
             self.inner.draw_path(&path, &self.cache.paint);
