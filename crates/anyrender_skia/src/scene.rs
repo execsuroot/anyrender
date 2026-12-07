@@ -549,7 +549,7 @@ impl SkiaScenePainter<'_> {
 impl RenderContext for SkiaScenePainter<'_> {}
 impl PaintScene for SkiaScenePainter<'_> {
     fn reset(&mut self) {
-        self.inner.clear(Color::WHITE);
+        self.inner.clear(Color::TRANSPARENT);
     }
 
     fn push_layer(
